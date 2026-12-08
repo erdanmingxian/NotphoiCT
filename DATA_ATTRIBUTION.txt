@@ -1,0 +1,16 @@
+Dataset: The IQ-OTH/NCCD lung cancer dataset
+Creators: hamdalla alyasriy; Muayed AL-Huseiny
+Source: https://data.mendeley.com/datasets/bhmdr45bh2/3
+DOI: 10.17632/bhmdr45bh2.3
+User-provided source: https://www.kaggle.com/datasets/hamdallak/the-iqothnccd-lung-cancer-dataset
+License stated by the Mendeley source: Creative Commons Attribution 4.0 International
+License URL: https://creativecommons.org/licenses/by/4.0/
+
+Changes in this package: removed exact duplicate copies; reorganized folders;
+added checksum/label manifests. Retained source JPEG contents for unique images.
+Preprocessing is performed at feature-extraction time, not by overwriting JPEGs.
+The included data comprise 1,097 supplied files before deduplication and
+1,054 unique images after deduplication. These actual counts differ from the
+1,190 image count in the original descriptive text.
+
+UI v4: renamed unique files to neutral Test001..Test1054; test/train partition folders. Label/old-name mapping retained; no JPEG contents or labels changed.

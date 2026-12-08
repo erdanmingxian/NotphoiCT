@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phân loại nốt phổi từ ảnh CT</title>
+<style>
+:root{font-family:Segoe UI,Arial,sans-serif;color:#173243;background:#f0f5f7;line-height:1.5;--teal:#087e83;--muted:#587382}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0}
+header{background:#112d3c;color:#fff;padding:30px max(24px,calc((100vw - 1160px)/2))}
+h1{font-size:clamp(25px,3vw,36px);line-height:1.25;margin:0;font-weight:650}
+main{max-width:1210px;margin:24px auto;padding:0 24px}
+.card{background:#fff;border:1px solid #d5e2e8;border-radius:16px;padding:24px;box-shadow:0 5px 20px #142e3e06}
+button{font:inherit;font-size:15px;border-radius:9px;border:1px solid #b7cbd3;padding:11px 22px;background:#fff;color:#173243;cursor:pointer;min-width:125px}
+button:hover{background:#eef8f7}button:focus-visible{outline:3px solid #63c8c5;outline-offset:3px}button:disabled{opacity:.45;cursor:default}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}.actions button{border:0;border-radius:11px;font-weight:600;min-width:0;padding:14px 21px}
+#pick{background:#e8f1f5}#retry{background:#087e83;color:#fff}#reset{background:#f0f5f8}#filename{display:block;margin-top:10px;font-size:13px;color:var(--muted);overflow-wrap:anywhere}#filename:empty{display:none}
+.error{margin-bottom:20px;padding:14px 18px;border:1px solid #f0c7c2;border-radius:9px;background:#fff0ee;color:#a03127}
+h2{font-size:23px;line-height:1.3;margin:0 0 20px}
+.upload-card{margin-bottom:24px}.result-grid{display:grid;grid-template-columns:1fr;gap:32px;align-items:start}
+.preview{position:relative;background:#0e1d2b;border-radius:14px;min-height:clamp(270px,32vw,390px);overflow:hidden;display:grid;place-items:center;cursor:pointer;outline:3px solid transparent;outline-offset:3px}
+.preview:focus-visible,.preview.dragging{outline-color:#5dbbb8}.preview.dragging{background:#123344}.preview[aria-disabled="true"]{cursor:default}
+.preview img{display:block;width:auto;height:auto;max-width:100%;max-height:440px;object-fit:contain}.preview.has-image{min-height:0}
+.result-preview{position:relative;display:grid;place-items:center;min-height:288px;background:#0d1c25;border-radius:14px;overflow:hidden}.result-preview canvas{width:auto;max-width:100%;max-height:640px}
+.empty{text-align:center;padding:36px 22px;color:#a9c8df}.empty p{font-size:18px;margin:0 0 10px}.empty span{font-size:15px}
+.region-status{position:absolute;left:10px;bottom:10px;max-width:calc(100% - 20px);padding:5px 9px;border-radius:6px;background:#102b3ce8;color:#ffdc50;font-size:12px;line-height:1.4;pointer-events:none}
+canvas{display:block;width:100%;height:auto}
+.scores h3{font-size:19px;margin:0 0 24px}
+.rate-status{font-size:14px;color:var(--muted);margin:-10px 0 20px;line-height:1.5}.rate-status[data-state="loading"],.rate-status[data-state="complete"]{color:#087e83}.rate-status[data-state="error"]{color:#a03127}
+.score{margin-bottom:24px}.score-head{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:10px;font-size:15px}.score-head strong{font-size:21px;line-height:1.3;font-variant-numeric:tabular-nums}
+.track{height:9px;background:#e4edf0;border-radius:10px;overflow:hidden}.fill{height:100%;width:0;transition:width .3s ease;border-radius:10px;background:var(--teal)}
+#barBenign{background:#cc9a32}#barMalignant{background:#be5950}
+.result-label{margin-top:30px;padding:20px;background:#112d3c;color:#fff;border-radius:12px}
+.result-label span{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:#a3cece}.result-label p{font-size:27px;font-weight:650;line-height:1.3;margin:9px 0 2px}
+.notice{background:#fff4d7;border-left:3px solid #d39b32;padding:14px 17px;font-size:13px;margin:22px 0 28px;border-radius:4px;color:#4d4a3d}
+@media(max-width:780px){main{padding:0 14px}.card{padding:20px}.result-grid{gap:30px}.preview{min-height:clamp(250px,55vw,390px)}header{padding:25px 20px}.actions{gap:10px}.actions button{padding:13px 18px}.scores h3{margin-bottom:20px}.result-label{margin-top:24px}}
+@media(max-width:400px){.actions{gap:8px}.actions button{font-size:13px;padding:12px 13px}.empty p{font-size:16px}}
+@media(prefers-reduced-motion:reduce){.fill{transition:none}}
+</style>
+</head>
+<body>
+<header><h1>Phân loại nốt phổi từ ảnh CT</h1></header>
+<main>
+<div id="error" class="error" role="alert" hidden></div>
+<section id="inputPanel" class="card upload-card" aria-labelledby="inputTitle">
+  <h2 id="inputTitle">Nhập ảnh CT</h2>
+  <input id="file" type="file" accept="image/jpeg,image/png" hidden disabled>
+  <div id="dropzone" class="preview" role="button" tabindex="0" aria-label="Chọn hoặc kéo thả ảnh CT" aria-disabled="true">
+    <div id="inputEmpty" class="empty"><p>Chọn hoặc kéo thả ảnh CT vào đây</p><span>JPG / PNG · tối đa 12 MB</span></div>
+    <img id="inputImage" alt="Ảnh CT đầu vào chưa vẽ khung" hidden>
+  </div>
+  <div class="actions"><button id="pick" type="button" disabled>Chọn ảnh CT</button><button id="retry" type="button" disabled>Phân tích lại</button><button id="reset" type="button" disabled>Ảnh mới</button></div>
+  <span id="filename"></span>
+</section>
+<section class="card" aria-labelledby="resultTitle">
+  <h2 id="resultTitle">Kết quả</h2>
+  <div class="result-grid">
+    <div id="resultPreview" class="result-preview">
+      <div id="empty" class="empty"><p>Chưa có kết quả</p></div>
+      <canvas id="canvas" aria-label="Ảnh CT kết quả" title="Khung vàng là vùng nghi ngờ thử nghiệm, chưa xác nhận nốt." hidden></canvas>
+      <span id="regionStatus" class="region-status" role="status" hidden></span>
+    </div>
+    <div id="scoresPanel" class="scores" aria-busy="false">
+      <h3>Tỷ lệ phân loại</h3>
+      <p id="rateStatus" class="rate-status" data-state="idle" role="status" aria-live="polite">Chọn ảnh để mô hình tính tỷ lệ.</p>
+      <div class="score"><div class="score-head"><span>Bình thường</span><strong id="pctNormal">—</strong></div><div class="track"><div id="barNormal" class="fill"></div></div></div>
+      <div class="score"><div class="score-head"><span>Lành tính</span><strong id="pctBenign">—</strong></div><div class="track"><div id="barBenign" class="fill"></div></div></div>
+      <div class="score"><div class="score-head"><span>Ác tính</span><strong id="pctMalignant">—</strong></div><div class="track"><div id="barMalignant" class="fill"></div></div></div>
+      <div id="final" class="result-label" title="Nhãn quyết định theo luật phân tầng; tỷ lệ là điểm tổng hợp của hai mô hình." hidden><span>Kết quả phân loại</span><p id="finalLabel"></p></div>
+    </div>
+  </div>
+</section>
+<p class="notice">Nhãn áp dụng cho toàn ảnh theo bộ dữ liệu IQ-OTH/NCCD. Đây là demo đồ án, không dùng để chẩn đoán người bệnh.</p>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const CLASSES=['Normal','Benign','Malignant'];
+const API_VERSION=6,UI_BUILD='input-preview-bound-results-v1';
+let ready=false,selected=null,picture=null,objectUrl=null,classification=null,localization=null;
+let controller=null,runId=0,busy=false,uploadNumber=0,dragDepth=0,selectedHash=null,modelRunId=null;
+
+function setBusy(value){
+  busy=value;
+  $('pick').disabled=!ready;
+  $('file').disabled=!ready;
+  $('retry').disabled=!ready||!selected||!selectedHash||value;
+  $('reset').disabled=!selected;
+  $('dropzone').setAttribute('aria-disabled',String(!ready));
+  $('dropzone').setAttribute('aria-busy',String(value));
+}
+function clearResult(keepImage=false){
+  classification=null;localization=null;
+  $('regionStatus').hidden=true;$('regionStatus').textContent='';$('regionStatus').title='';
+  $('canvas').hidden=true;$('empty').hidden=false;$('final').hidden=true;
+  if(keepImage&&picture)draw();
+  for(const name of CLASSES){$('pct'+name).textContent='—';$('pct'+name).title='';$('bar'+name).style.width='0%';}
+  setRateState('idle','Chọn ảnh để mô hình tính tỷ lệ.');
+}
+function setRateState(state,message){
+  $('rateStatus').textContent=message;$('rateStatus').setAttribute('data-state',state);
+  $('scoresPanel').setAttribute('aria-busy',String(state==='loading'));
+}
+function errorMessage(error){
+  return error.message==='Failed to fetch'?'Không kết nối được máy chủ. Chạy DEMO_WINDOWS.bat và mở địa chỉ HTTP được in ra.':error.message;
+}
+async function jsonRequest(url,options={}){
+  const response=await fetch(url,options);let data;
+  try{data=await response.json();}catch{throw new Error('Máy chủ chưa đúng phiên bản. Chạy DEMO_WINDOWS.bat trong gói giao diện mới.');}
+  if(!response.ok)throw new Error(data.error||('HTTP '+response.status));
+  return data;
+}
+async function hashImage(blob){
+  if(!globalThis.crypto?.subtle)throw new Error('Không kiểm tra được mã ảnh. Hãy mở đúng địa chỉ HTTP do DEMO_WINDOWS.bat tạo.');
+  const digest=await crypto.subtle.digest('SHA-256',await blob.arrayBuffer());
+  return Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('');
+}
+function verifyImageResponse(result,imageHash,requestId){
+  if(result.workflow_version!==API_VERSION||result.ui_build!==UI_BUILD)throw new Error('Máy chủ đang chạy bản cũ. Mở địa chỉ mới do DEMO_WINDOWS.bat tạo (mặc định http://127.0.0.1:8771/).');
+  if(result.image_sha256!==imageHash||result.request_id!==requestId||result.model_run_id!==modelRunId)throw new Error('Phản hồi không khớp ảnh/lượt phân tích vừa chọn. Hãy phân tích lại.');
+}
+function clearInputPreview(){
+  $('inputImage').hidden=true;$('inputImage').removeAttribute('src');$('inputEmpty').hidden=false;$('dropzone').classList.remove('has-image');
+}
+function inputName(name){
+  const match=/^Test(\d{3,})\.(jpg|jpeg|png)$/i.exec(name);
+  if(match&&Number(match[1])>=1){uploadNumber=Math.max(uploadNumber,Number(match[1]));return 'Test'+String(Number(match[1])).padStart(3,'0')+'.'+match[2].toLowerCase();}
+  uploadNumber+=1;
+  return 'Test'+String(uploadNumber).padStart(3,'0')+(/\.png$/i.test(name)?'.png':'.jpg');
+}
+function roundedPercentages(scores,digits=2){
+  const values=CLASSES.map(name=>Number(scores[name]));
+  if(values.some(v=>!Number.isFinite(v)||v<0||v>1)||Math.abs(values.reduce((a,b)=>a+b,0)-1)>1e-6)throw new Error('Tỷ lệ từ máy chủ không hợp lệ.');
+  const factor=10**digits,total=100*factor;
+  const raw=values.map(v=>v*total),units=raw.map(Math.floor);
+  const order=[0,1,2].sort((a,b)=>(raw[b]-units[b])-(raw[a]-units[a]));
+  const remaining=total-units.reduce((a,b)=>a+b,0);
+  for(let i=0;i<remaining;i++)units[order[i%3]]+=1;
+  return units.map(v=>v/factor);
+}
+function renderClassification(result,imageName){
+  let digits=2,rates=roundedPercentages(result.probabilities,digits);
+  // Preserve visible detail for very confident scores instead of rounding all
+  // nearby inputs to the same 100.0 / 0.0 display.
+  while(digits<6&&rates.some((v,i)=>v===100&&Number(result.probabilities[CLASSES[i]])<1)){
+    digits+=2;rates=roundedPercentages(result.probabilities,digits);
+  }
+  CLASSES.forEach((name,i)=>{
+    $('pct'+name).textContent=rates[i].toFixed(digits).replace('.',',')+'%';
+    $('pct'+name).title='Điểm mô hình trước làm tròn: '+(Number(result.probabilities[name])*100).toFixed(8).replace('.',',')+'%';
+    $('bar'+name).style.width=(Number(result.probabilities[name])*100)+'%';
+  });
+  $('finalLabel').textContent=result.label_vi+' · '+result.prediction;$('final').hidden=false;
+  setRateState('complete','Đã tính riêng cho '+imageName+' · Mã ảnh '+result.image_sha256.slice(0,12));
+}
+function draw(){
+  if(!picture)return;
+  const canvas=$('canvas'),scale=Math.min(1,1600/Math.max(picture.naturalWidth,picture.naturalHeight));
+  canvas.width=Math.round(picture.naturalWidth*scale);canvas.height=Math.round(picture.naturalHeight*scale);
+  const ctx=canvas.getContext('2d');ctx.drawImage(picture,0,0,canvas.width,canvas.height);
+  if(localization){
+    ctx.strokeStyle='#ffdc50';ctx.lineWidth=Math.max(3,canvas.width/220);ctx.setLineDash([8,4]);
+    for(const box of localization.candidates){const [x1,y1,x2,y2]=box.bbox_xyxy.map(v=>v*scale);ctx.strokeRect(x1,y1,x2-x1,y2-y1);}
+    ctx.setLineDash([]);
+  }
+  $('empty').hidden=true;canvas.hidden=false;
+}
+async function choose(blob,name){
+  if(!ready)return;
+  const own=++runId;if(controller)controller.abort();
+  clearResult();clearInputPreview();selected=null;selectedHash=null;picture=null;$('error').hidden=true;$('filename').textContent='';setBusy(false);
+  if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null;}
+  if(blob.size>12*1024*1024){$('error').textContent='Ảnh vượt quá 12 MB.';$('error').hidden=false;return;}
+  if((blob.type&&!['image/jpeg','image/png'].includes(blob.type))||(!blob.type&&!/\.(jpe?g|png)$/i.test(name))){$('error').textContent='Chọn một ảnh JPG hoặc PNG.';$('error').hidden=false;return;}
+  const url=URL.createObjectURL(blob),image=new Image();
+  try{
+    await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=()=>reject(new Error('Không đọc được ảnh. Chọn một ảnh JPG/PNG hợp lệ.'));image.src=url;});
+    if(own!==runId){URL.revokeObjectURL(url);return;}
+    objectUrl=url;picture=image;selected=blob;$('filename').textContent=inputName(name);
+    $('inputImage').src=url;$('inputImage').hidden=false;$('inputEmpty').hidden=true;$('dropzone').classList.add('has-image');
+    draw();setBusy(true);setRateState('loading','Đang đọc ảnh vừa chọn…');
+    const digest=await hashImage(blob);if(own!==runId)return;selectedHash=digest;
+    $('filename').title='Mã nội dung ảnh: '+digest;setBusy(false);await analyze();
+  }catch(error){if(own===runId){$('error').textContent=errorMessage(error);$('error').hidden=false;setRateState('error','Không xử lý được ảnh: '+errorMessage(error));setBusy(false);}else URL.revokeObjectURL(url);}
+}
+async function analyze(){
+  if(!selected||!selectedHash||!ready||busy)return;
+  const own=++runId;if(controller)controller.abort();controller=new AbortController();
+  const imageBody=selected,imageHash=selectedHash,signal=controller.signal,imageName=$('filename').textContent;
+  const requestId=Date.now()+'_'+own+'_'+imageHash.slice(0,12);
+  const requestOptions={method:'POST',body:imageBody,signal,cache:'no-store',headers:{'X-Request-ID':requestId}};
+  clearResult(true);$('error').hidden=true;setBusy(true);
+  setRateState('loading','Đang chạy mô hình và tính tỷ lệ…');
+  for(const name of CLASSES)$('pct'+name).textContent='…';
+  $('regionStatus').hidden=false;$('regionStatus').textContent='Đang tìm vùng nghi ngờ…';
+  const classify=async()=>{
+    try{
+      const result=await jsonRequest('/api/predict',requestOptions);
+      if(own!==runId)return;
+      verifyImageResponse(result,imageHash,requestId);
+      if(result.architecture!=='binary_cascade')throw new Error('Sai kiểu mô hình phân loại.');
+      renderClassification(result,imageName);classification=result;draw();
+    }catch(error){
+      if(own!==runId||error.name==='AbortError')return;
+      for(const name of CLASSES){$('pct'+name).textContent='—';$('bar'+name).style.width='0%';}
+      setRateState('error','Không tính được tỷ lệ: '+errorMessage(error));
+      $('error').textContent=errorMessage(error);$('error').hidden=false;
+    }
+  };
+  const localize=async()=>{
+    try{
+      const candidates=await jsonRequest('/api/localize',requestOptions);
+      if(own!==runId)return;
+      verifyImageResponse(candidates,imageHash,requestId);
+      if(!Array.isArray(candidates.candidates))throw new Error('Máy chủ trả dữ liệu khung không hợp lệ.');
+      localization=candidates;draw();
+      const count=candidates.candidates.length;
+      $('regionStatus').textContent=count?`Vùng nghi ngờ · thử nghiệm: ${count}`:
+        candidates.status==='unable_to_estimate_lung_region'?'Chưa ước lượng được vùng phổi':
+        candidates.status==='insufficient_image_information'?'Ảnh chưa đủ thông tin để đề xuất vùng':
+        'Chưa có vùng nghi ngờ được đề xuất';
+      $('regionStatus').title='Khung là đề xuất bằng xử lý ảnh, chưa xác nhận nốt; không có khung không chứng minh ảnh không có nốt.';
+    }catch(error){
+      if(own!==runId||error.name==='AbortError')return;
+      $('regionStatus').textContent='Không tải được khung vùng nghi ngờ';
+      $('regionStatus').title=errorMessage(error);
+    }
+  };
+  try{
+    await Promise.all([classify(),localize()]);
+  }finally{if(own===runId)setBusy(false);}
+}
+function openPicker(){if(ready)$('file').click();}
+function useFiles(files){
+  if(!ready)return;
+  const list=Array.from(files||[]);if(!list.length)return;
+  if(list.length!==1){$('error').textContent='Chọn một ảnh CT mỗi lần.';$('error').hidden=false;return;}
+  return choose(list[0],list[0].name);
+}
+function resetImage(){
+  ++runId;if(controller)controller.abort();controller=null;
+  if(objectUrl)URL.revokeObjectURL(objectUrl);
+  objectUrl=null;selected=null;selectedHash=null;picture=null;dragDepth=0;clearInputPreview();
+  $('dropzone').classList.remove('dragging');$('file').value='';$('filename').textContent='';$('error').hidden=true;
+  clearResult();setBusy(false);
+}
+$('pick').addEventListener('click',openPicker);
+$('dropzone').addEventListener('click',openPicker);
+$('dropzone').addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openPicker();}});
+$('file').addEventListener('change',event=>{const files=Array.from(event.target.files||[]);$('file').value='';return useFiles(files);});
+$('retry').addEventListener('click',analyze);
+$('reset').addEventListener('click',resetImage);
+$('dropzone').addEventListener('dragenter',event=>{event.preventDefault();if(ready){dragDepth++;$('dropzone').classList.add('dragging');}});
+$('dropzone').addEventListener('dragover',event=>{event.preventDefault();if(event.dataTransfer)event.dataTransfer.dropEffect=ready?'copy':'none';});
+$('dropzone').addEventListener('dragleave',event=>{event.preventDefault();dragDepth=Math.max(0,dragDepth-1);if(!dragDepth)$('dropzone').classList.remove('dragging');});
+$('dropzone').addEventListener('drop',event=>{event.preventDefault();dragDepth=0;$('dropzone').classList.remove('dragging');return useFiles(event.dataTransfer?.files);});
+async function init(){
+  if(location.protocol==='file:'){
+    $('error').hidden=false;
+    $('error').textContent='Bạn đang mở file:///demo.html. Chạy DEMO_WINDOWS.bat, rồi mở địa chỉ HTTP được in ra (mặc định http://127.0.0.1:8771/).';setRateState('error','Cần chạy máy chủ Python để tính tỷ lệ.');return;
+  }
+  try{
+    const status=await jsonRequest('/api/status',{cache:'no-store'});
+    if(status.workflow_version!==API_VERSION||status.ui_build!==UI_BUILD||status.architecture!=='binary_cascade')throw new Error('Máy chủ đang chạy bản cũ. Chạy DEMO_WINDOWS.bat và mở địa chỉ mới được in ra (mặc định http://127.0.0.1:8771/).');
+    modelRunId=status.run_id;ready=true;setBusy(false);
+  }catch(error){$('error').textContent=errorMessage(error);$('error').hidden=false;setRateState('error','Chưa kết nối mô hình: '+errorMessage(error));}
+}
+init();
+</script>
+</body>
+</html>

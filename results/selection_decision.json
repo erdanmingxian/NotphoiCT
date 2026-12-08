@@ -1,0 +1,27 @@
+{
+  "stage1": {
+    "selected_model": "SVM",
+    "selected_params": {
+      "C": 50.0,
+      "gamma": "scale",
+      "kernel": "rbf"
+    },
+    "cv_macro_f1_mean": 0.9436009551100047,
+    "cv_macro_f1_std": 0.024780068370361882
+  },
+  "stage2": {
+    "selected_model": "SVM",
+    "selected_params": {
+      "C": 10.0,
+      "gamma": "scale",
+      "kernel": "rbf"
+    },
+    "cv_macro_f1_mean": 0.9817859490196558,
+    "cv_macro_f1_std": 0.013075081170311836
+  },
+  "selected_before_holdout": true,
+  "test_evaluation_started": true,
+  "seed": 42,
+  "criterion": "Per-stage highest TRAIN-only 5-fold CV macro-F1; fixed estimator.predict gate. No test tuning or joint hyperparameter search.",
+  "evaluation_mode": "deduplicated_image_level_split_NOT_patient_independent"
+}

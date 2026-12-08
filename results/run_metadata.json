@@ -1,0 +1,108 @@
+{
+  "architecture": "binary_cascade",
+  "workflow_version": 3,
+  "ui_version": 5,
+  "run_id": "7e59e671-59e0-4501-aedc-3afdb90a1647",
+  "started_utc": "2026-12-06T15:56:39.582555+00:00",
+  "training_and_evaluation_finished_utc": "2026-12-06T16:07:36.615911+00:00",
+  "raw_features_reextracted": true,
+  "source_sha256": {
+    "run_pipeline.py": "8d484a4d0b3d56b4032f1ea8452f459d43c7bdbe9ca688239196ca0ad4874458",
+    "training_utils.py": "3752c78a43a624d3cef7564588734ca81a08691f1c251f9872cd5dfa8de202a7",
+    "features.py": "7810110675ea7ff6f49ffd02d5e699cf1a3ff6b01da79d79b04c362811d853fb",
+    "predict.py": "3c98c103db9d2dcdf139d4d14fb2a235080cbbe624e724113efd8fa8ff34271a",
+    "config.py": "5af4a4223d3b5232e66990df39a4f7587695634693f03504b7130ba1bcd36b89",
+    "requirements-lock.txt": "c23c89f825b9bf36b496d9456f2448751713e9923e2138b7b8ccecf555c30f9e"
+  },
+  "input_manifest_sha256": "2eae3e66b3d33f51605ade188d7b50df9f4a55c84f1e0f3b8dd1174ac084af15",
+  "cv_configurations_per_stage": 44,
+  "cv_total_fits": 440,
+  "display_scores": {
+    "formula": [
+      "P1(Normal)",
+      "P1(Abnormal)*P2(Benign)",
+      "P1(Abnormal)*P2(Malignant)"
+    ],
+    "stage2_scored_for_all_images": true,
+    "final_decision_rule_unchanged": true,
+    "clinically_calibrated": false
+  },
+  "seed": 42,
+  "feature_version": "body-texture-55-v2-masked-glcm",
+  "features": 55,
+  "unique_images": 1054,
+  "train_images": 843,
+  "test_images": 211,
+  "class_counts": {
+    "Malignant": 547,
+    "Normal": 405,
+    "Benign": 102
+  },
+  "train_class_counts": {
+    "Malignant": 437,
+    "Normal": 324,
+    "Benign": 82
+  },
+  "test_class_counts": {
+    "Malignant": 110,
+    "Normal": 81,
+    "Benign": 20
+  },
+  "cv_folds": 5,
+  "evaluation_mode": "deduplicated_image_level_split_NOT_patient_independent",
+  "patient_ids_available": false,
+  "exact_duplicate_overlap": 0,
+  "selection": "Step 1: SVM -> Step 2: SVM",
+  "stage1_selection": {
+    "selected_model": "SVM",
+    "selected_params": {
+      "C": 50.0,
+      "gamma": "scale",
+      "kernel": "rbf"
+    },
+    "cv_macro_f1_mean": 0.9436009551100047,
+    "cv_macro_f1_std": 0.024780068370361882
+  },
+  "stage2_selection": {
+    "selected_model": "SVM",
+    "selected_params": {
+      "C": 10.0,
+      "gamma": "scale",
+      "kernel": "rbf"
+    },
+    "cv_macro_f1_mean": 0.9817859490196558,
+    "cv_macro_f1_std": 0.013075081170311836
+  },
+  "stage1_train_images": 843,
+  "stage2_train_images": 519,
+  "test_metrics": {
+    "Accuracy": 0.95260663507109,
+    "Macro Precision": 0.9278520499108733,
+    "Macro Recall": 0.8846240179573513,
+    "Macro F1": 0.9028153016104824,
+    "Recall (Normal)": 0.9629629629629629,
+    "Recall (Benign)": 0.7,
+    "Recall (Malignant)": 0.990909090909091
+  },
+  "versions": {
+    "numpy": "2.3.5",
+    "pandas": "2.3.3",
+    "scipy": "1.16.3",
+    "scikit-learn": "1.8.0",
+    "matplotlib": "3.10.8",
+    "seaborn": "0.13.2",
+    "Pillow": "12.0.0",
+    "joblib": "1.5.2",
+    "threadpoolctl": "3.6.0"
+  },
+  "python_version": "3.12.16",
+  "training_seconds": 657.05,
+  "limitations": [
+    "Internal image-level holdout; patient independence is NOT established without a verified map.",
+    "Image/case labels are not individual nodule diagnoses; body mask is not nodule segmentation.",
+    "A gate false negative cannot be recovered by stage 2.",
+    "Component stage2 metrics on true abnormal images bypass the gate and must not be presented as pipeline performance.",
+    "Model scores after SMOTE are not clinically calibrated; SVC predict and probability argmax may differ.",
+    "Experimental candidate boxes are untrained and unvalidated, not nodule detections."
+  ]
+}

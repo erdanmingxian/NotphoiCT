@@ -1,0 +1,9 @@
+{
+  "Accuracy": 0.5213270142180095,
+  "Macro Precision": 0.17377567140600317,
+  "Macro Recall": 0.3333333333333333,
+  "Macro F1": 0.2284527518172378,
+  "Recall (Normal)": 0.0,
+  "Recall (Benign)": 0.0,
+  "Recall (Malignant)": 1.0
+}

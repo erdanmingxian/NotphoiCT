@@ -1,0 +1,77 @@
+{
+  "stage1": {
+    "population": "ALL holdout images",
+    "n": 211,
+    "metrics": {
+      "Accuracy": 0.95260663507109,
+      "Macro Precision": 0.9469187675070028,
+      "Macro Recall": 0.9545584045584046,
+      "Macro F1": 0.9503482680722892,
+      "Recall (Normal)": 0.9629629629629629,
+      "Recall (Abnormal)": 0.9461538461538461,
+      "ROC-AUC (positive class)": 0.9925925925925925
+    },
+    "labels": [
+      "Normal",
+      "Abnormal"
+    ],
+    "matrix": [
+      [
+        78,
+        3
+      ],
+      [
+        7,
+        123
+      ]
+    ]
+  },
+  "stage2_true_abnormal": {
+    "population": "TRUE abnormal holdout only; diagnostic component analysis, bypassing gate; NOT end-to-end accuracy",
+    "n": 130,
+    "metrics": {
+      "Accuracy": 0.9923076923076923,
+      "Macro Precision": 0.9761904761904762,
+      "Macro Recall": 0.9954545454545455,
+      "Macro F1": 0.9855217730259493,
+      "Recall (Benign)": 1.0,
+      "Recall (Malignant)": 0.990909090909091,
+      "ROC-AUC (positive class)": 0.9995454545454545
+    },
+    "labels": [
+      "Benign",
+      "Malignant"
+    ],
+    "matrix": [
+      [
+        20,
+        0
+      ],
+      [
+        1,
+        109
+      ]
+    ]
+  },
+  "pipeline": {
+    "population": "ALL holdout, conditional stage2, gate errors retained",
+    "n": 211,
+    "metrics": {
+      "Accuracy": 0.95260663507109,
+      "Macro Precision": 0.9278520499108733,
+      "Macro Recall": 0.8846240179573513,
+      "Macro F1": 0.9028153016104824,
+      "Recall (Normal)": 0.9629629629629629,
+      "Recall (Benign)": 0.7,
+      "Recall (Malignant)": 0.990909090909091
+    }
+  },
+  "routing": {
+    "stage2_executed": 126,
+    "stage2_skipped": 85,
+    "true_abnormal_missed_at_gate": 7,
+    "benign_missed_at_gate": 6,
+    "malignant_missed_at_gate": 1,
+    "normal_sent_to_stage2": 3
+  }
+}

@@ -1,0 +1,49 @@
+RUN ID: 7e59e671-59e0-4501-aedc-3afdb90a1647
+Started UTC: 2026-12-06T15:56:39.582555+00:00
+Re-extract from images: True
+Features: 100/1054
+Features: 200/1054
+Features: 300/1054
+Features: 400/1054
+Features: 500/1054
+Features: 600/1054
+Features: 700/1054
+Features: 800/1054
+Features: 900/1054
+Features: 1000/1054
+Features: 1054/1054
+Train=843; holdout=211; stage2 train=519; deduplicated_image_level_split_NOT_patient_independent
+stage1 CV: Gaussian Naive Bayes
+  macro-F1=0.8539; {"var_smoothing": 1e-09}
+stage1 CV: Logistic Regression
+  macro-F1=0.9019; {"C": 0.1, "l1_ratio": 0.0}
+stage1 CV: KNN
+  macro-F1=0.9233; {"n_neighbors": 3, "weights": "distance"}
+stage1 CV: Decision Tree
+  macro-F1=0.8970; {"criterion": "entropy", "max_depth": 10}
+stage1 CV: Random Forest
+  macro-F1=0.9183; {"max_depth": null, "n_estimators": 100}
+stage1 CV: AdaBoost
+  macro-F1=0.9044; {"learning_rate": 1.0, "n_estimators": 100}
+stage1 CV: Gradient Boosting
+  macro-F1=0.9103; {"learning_rate": 0.1, "max_depth": 3, "n_estimators": 100}
+stage1 CV: SVM
+  macro-F1=0.9436; {"C": 50.0, "gamma": "scale", "kernel": "rbf"}
+stage2 CV: Gaussian Naive Bayes
+  macro-F1=0.9124; {"var_smoothing": 1e-09}
+stage2 CV: Logistic Regression
+  macro-F1=0.9784; {"C": 10.0, "l1_ratio": 0.0}
+stage2 CV: KNN
+  macro-F1=0.9679; {"n_neighbors": 3, "weights": "uniform"}
+stage2 CV: Decision Tree
+  macro-F1=0.9559; {"criterion": "entropy", "max_depth": 5}
+stage2 CV: Random Forest
+  macro-F1=0.9641; {"max_depth": 10, "n_estimators": 100}
+stage2 CV: AdaBoost
+  macro-F1=0.9675; {"learning_rate": 1.0, "n_estimators": 100}
+stage2 CV: Gradient Boosting
+  macro-F1=0.9608; {"learning_rate": 0.1, "max_depth": 2, "n_estimators": 100}
+stage2 CV: SVM
+  macro-F1=0.9818; {"C": 10.0, "gamma": "scale", "kernel": "rbf"}
+SELECTED BEFORE HOLDOUT: {'selected_model': 'SVM', 'selected_params': {'C': 50.0, 'gamma': 'scale', 'kernel': 'rbf'}, 'cv_macro_f1_mean': 0.9436009551100047, 'cv_macro_f1_std': 0.024780068370361882} / {'selected_model': 'SVM', 'selected_params': {'C': 10.0, 'gamma': 'scale', 'kernel': 'rbf'}, 'cv_macro_f1_mean': 0.9817859490196558, 'cv_macro_f1_std': 0.013075081170311836}
+DONE: pipeline accuracy=0.9526; macro-F1=0.9028; 662.6s
